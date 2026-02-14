@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forever Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    overflow:hidden;
+    height:100vh;
+    color:white;
+}
+
+/* CENTER CARD */
+.center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    backdrop-filter:blur(15px);
+    background:rgba(255,255,255,0.1);
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 0 40px rgba(255,0,100,0.5);
+    width:90%;
+    max-width:600px;
+}
+
+/* GOLD 3D TITLE */
+.title3d{
+    font-size:3rem;
+    font-weight:900;
+    letter-spacing:3px;
+
+    background:linear-gradient(45deg,#f5d76e,#ffd700,#ffae00,#fff3b0,#ffd700);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+
+    text-shadow:
+        1px 1px 0 #c9a227,
+        2px 2px 0 #b8860b,
+        3px 3px 0 #a67c00,
+        4px 4px 0 #8b6508,
+        5px 5px 20px rgba(0,0,0,0.6);
+
+    transform:rotateX(20deg) rotateY(-10deg);
+    margin-bottom:20px;
+
+    animation:shine 3s infinite linear;
+}
+
+@keyframes shine{
+    0%{filter:brightness(1);}
+    50%{filter:brightness(1.4);}
+    100%{filter:brightness(1);}
+}
+
+input{
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    margin:10px;
+    width:70%;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    margin:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.yes{
+    background:#ff007f;
+    color:white;
+}
+
+.no{
+    background:#333;
+    color:white;
+    position:relative;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* LOVE NOTE PAGE */
+.notePage{
+    height:100vh;
+    background:linear-gradient(135deg,#1a0026,#4b004b,#800040);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:30px;
+}
+
+.noteTitle{
+    font-size:3rem;
+    margin-bottom:30px;
+    background:linear-gradient(45deg,#ffd700,#ffae00,#fff3b0);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 0 20px rgba(255,215,0,0.5);
+}
+
+.poem{
+    font-size:1.2rem;
+    max-width:700px;
+    line-height:1.8;
+    background:rgba(255,255,255,0.1);
+    padding:30px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 0 30px rgba(255,0,150,0.4);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="hearts"></canvas>
+
+<div class="center" id="content">
+    <h1 class="title3d">ENTER LOVE CODE 💖</h1>
+    <input type="password" id="code" placeholder="Secret Code">
+    <br>
+    <button onclick="checkCode()">Unlock</button>
+</div>
+
+<script>
+
+/* HEART RAIN */
+const canvas=document.getElementById("hearts");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let hearts=[];
+
+function createHeart(){
+    hearts.push({
+        x:Math.random()*canvas.width,
+        y:-20,
+        size:Math.random()*20+10,
+        speed:Math.random()*3+1
+    });
+}
+
+function drawHearts(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="pink";
+    hearts.forEach((h,i)=>{
+        ctx.font=h.size+"px Arial";
+        ctx.fillText("❤",h.x,h.y);
+        h.y+=h.speed;
+        if(h.y>canvas.height) hearts.splice(i,1);
+    });
+    requestAnimationFrame(drawHearts);
+}
+setInterval(createHeart,300);
+drawHearts();
+
+/* SECRET CODE */
+function checkCode(){
+    let secret="forever";
+    let input=document.getElementById("code").value;
+
+    if(input===secret){
+        showMain();
+    }else{
+        alert("Wrong Code 💔");
+    }
+}
+
+/* MAIN CONTENT */
+function showMain(){
+    document.getElementById("content").innerHTML=`
+    <h1 class="title3d">HAPPY VALENTINE'S DAY  ❤️</h1>
+        <h1 class="title3d">Aye Neyin Mon</h1>
+
+    <p>Our long distance love survived everything 🌍</p>
+    <input type="date" id="startDate">
+    <button onclick="calculateDays()">Count Our Days</button>
+    <div id="days"></div>
+    <h2>Will you be mine forever? 💍</h2>
+    <button class="yes" onclick="showLoveNote()">YES ❤️</button>
+    <button class="no" id="noBtn">NO 💔</button>
+    `;
+    moveNo();
+}
+
+/* DAY COUNTER */
+function calculateDays(){
+    let date=new Date(document.getElementById("startDate").value);
+    let now=new Date();
+    let diff=Math.floor((now-date)/(1000*60*60*24));
+    document.getElementById("days").innerHTML=
+    "<h3>We are together for "+diff+" days 💞</h3>";
+}
+
+/* MOVE NO BUTTON */
+function moveNo(){
+    const noBtn=document.getElementById("noBtn");
+    noBtn.addEventListener("mouseover",()=>{
+        noBtn.style.position="absolute";
+        noBtn.style.left=Math.random()*80+"%";
+        noBtn.style.top=Math.random()*80+"%";
+    });
+}
+
+/* LOVE NOTE PAGE */
+function showLoveNote(){
+    document.body.innerHTML=`
+    <div class="notePage">
+        <h1 class="noteTitle">My Forever Love ❤️</h1>
+        <div class="poem">
+        From miles apart, yet heart to heart,<br><br>
+        Three years strong, we never fell apart.<br>
+        Through silent nights and distant skies,<br>
+        I found my home inside your eyes.<br><br>
+        No ocean wide, no ticking time,<br>
+        Could weaken love so pure, so divine.<br><br>
+        If the world ends, I know it's true —<br>
+        I would choose forever… only you.<br><br>
+        You are my today,<br>
+        My tomorrow,<br>
+        And every lifetime after that.<br><br>
+        ❤️ Forever Your Kundan ❤️
+        </div>
+    </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
